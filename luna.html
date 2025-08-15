@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luna - Period Tracker</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Beautiful, offline period tracking app with predictions and analytics">
+    <meta name="theme-color" content="#ec4899">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Luna">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='30' r='20' fill='%23ec4899'/%3E%3Ccircle cx='30' cy='60' r='15' fill='%23a855f7'/%3E%3Ccircle cx='70' cy='65' r='12' fill='%23f472b6'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='30' r='20' fill='%23ec4899'/%3E%3Ccircle cx='30' cy='60' r='15' fill='%23a855f7'/%3E%3Ccircle cx='70' cy='65' r='12' fill='%23f472b6'/%3E%3C/svg%3E">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22Luna%20Period%20Tracker%22%2C%22short_name%22%3A%22Luna%22%2C%22description%22%3A%22Beautiful%2C%20offline%20period%20tracking%20app%22%2C%22start_url%22%3A%22/%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fdf2f8%22%2C%22theme_color%22%3A%22%23ec4899%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A//www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Ccircle%2520cx%3D%2796%27%2520cy%3D%2758%27%2520r%3D%2738%27%2520fill%3D%27%2523ec4899%27/%253E%253Ccircle%2520cx%3D%2758%27%2520cy%3D%27115%27%2520r%3D%2729%27%2520fill%3D%27%2523a855f7%27/%253E%253Ccircle%2520cx%3D%27134%27%2520cy%3D%27125%27%2520r%3D%2723%27%2520fill%3D%27%2523f472b6%27/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image/svg%2Bxml%22%7D%2C%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A//www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%2520512%2520512%27%253E%253Ccircle%2520cx%3D%27256%27%2520cy%3D%27154%27%2520r%3D%27102%27%2520fill%3D%27%2523ec4899%27/%253E%253Ccircle%2520cx%3D%27154%27%2520cy%3D%27307%27%2520r%3D%2777%27%2520fill%3D%27%2523a855f7%27/%253E%253Ccircle%2520cx%3D%27358%27%2520cy%3D%27333%27%2520r%3D%2762%27%2520fill%3D%27%2523f472b6%27/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image/svg%2Bxml%22%7D%5D%7D">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 50%, #fdf2f8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 428px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .content {
+            padding: 2rem 1.5rem 6rem;
+        }
+        
+        .hidden { display: none; }
+        
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .moon-icon {
+            width: 2rem;
+            height: 2rem;
+            margin-right: 0.75rem;
+            color: #a855f7;
+        }
+        
+        .app-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #ec4899, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(219, 39, 119, 0.1);
+        }
+        
+        .gradient-card {
+            background: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 100%);
+            border: 1px solid rgba(236, 72, 153, 0.2);
+        }
+        
+        /* Button Styles */
+        .btn {
+            border: none;
+            border-radius: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #ec4899, #be185d);
+            color: white;
+            padding: 1rem;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #a855f7, #7c3aed);
+            color: white;
+            padding: 1rem;
+        }
+        
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        /* Input Styles */
+        .input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #ec4899;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Flow Selection */
+        .flow-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.75rem;
+        }
+        
+        .flow-btn {
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.75rem;
+            background: white;
+            cursor: pointer;
+            text-transform: capitalize;
+            transition: all 0.2s;
+        }
+        
+        .flow-btn.active {
+            border-color: #ec4899;
+            background: #fdf2f8;
+            color: #ec4899;
+        }
+        
+        /* Symptoms Grid */
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+        
+        .symptom-btn {
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.75rem;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        
+        .symptom-btn.active {
+            border-color: #ec4899;
+            background: #fdf2f8;
+            color: #ec4899;
+        }
+        
+        /* Status Cards */
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-value {
+            text-align: right;
+        }
+        
+        .status-days {
+            font-size: 1.125rem;
+            font-weight: bold;
+            color: #ec4899;
+        }
+        
+        .status-date {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        /* Cycle History */
+        .cycle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .cycle-info {
+            flex: 1;
+        }
+        
+        .cycle-date {
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .cycle-flow {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-transform: capitalize;
+        }
+        
+        .flow-indicator {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .flow-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+        }
+        
+        .flow-heavy { background-color: #ef4444; }
+        .flow-medium { background-color: #ec4899; }
+        .flow-light { background-color: #f9a8d4; }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 428px;
+            background: white;
+            border-top: 1px solid #f3f4f6;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+            color: #9ca3af;
+        }
+        
+        .nav-btn.active {
+            color: #ec4899;
+            background: #fdf2f8;
+        }
+        
+        .nav-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+        
+        .nav-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        /* Predictions */
+        .prediction-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .prediction-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .prediction-dot {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+        }
+        
+        .prediction-pink { background-color: #ec4899; }
+        .prediction-purple { background-color: #a855f7; }
+        .prediction-green { background-color: #10b981; }
+        
+        .prediction-value {
+            text-align: right;
+        }
+        
+        .prediction-days {
+            font-weight: bold;
+        }
+        
+        .prediction-date {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        /* Install Prompt */
+        .install-prompt {
+            background: linear-gradient(135deg, #ec4899, #a855f7);
+            color: white;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .install-btn {
+            background: white;
+            color: #ec4899;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+            cursor: pointer;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50vh;
+        }
+        
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 3px solid #fdf2f8;
+            border-top: 3px solid #ec4899;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Install Prompt -->
+        <div id="installPrompt" class="install-prompt hidden">
+            <div>🌸 Install Luna as an App! 🌸</div>
+            <div style="font-size: 0.875rem; margin-top: 0.5rem; opacity: 0.9;">
+                Add to your home screen for the full app experience
+            </div>
+            <button class="install-btn" onclick="installApp()">Install App</button>
+            <button class="install-btn" onclick="hideInstallPrompt()" style="background: transparent; color: white; margin-left: 0.5rem;">Later</button>
+        </div>
+
+        <div class="content">
+            <!-- Home View -->
+            <div id="homeView" class="view">
+                <div class="header">
+                    <div class="logo">
+                        <svg class="moon-icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
+                        </svg>
+                        <h1 class="app-title">Hello, <span id="userName">Luna</span>! 🌸</h1>
+                    </div>
+                </div>
+
+                <!-- Current Status -->
+                <div class="card gradient-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 style="font-size: 1.25rem; font-weight: 600; color: #374151;">Current Status</h2>
+                        <svg style="width: 1.5rem; height: 1.5rem; color: #ec4899;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732L14.146 12.8l-1.179 4.456a1 1 0 01-1.934 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732L9.854 7.2l1.179-4.456A1 1 0 0112 2z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div id="statusContainer">
+                        <!-- Status will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="btn-grid">
+                    <button class="btn btn-primary" onclick="showView('log')">
+                        <svg style="width: 1.5rem; height: 1.5rem; margin-right: 0.5rem;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                        </svg>
+                        Log Period
+                    </button>
+                    <button class="btn btn-secondary" onclick="showView('calendar')">
+                        <svg style="width: 1.5rem; height: 1.5rem; margin-right: 0.5rem;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                        </svg>
+                        Calendar
+                    </button>
+                </div>
+
+                <!-- Recent Cycles -->
+                <div class="card">
+                    <h3 style="font-size: 1.125rem; font-weight: 600; color: #374151; margin-bottom: 1rem; display: flex; align-items: center;">
+                        <svg style="width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; color: #a855f7;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd" />
+                        </svg>
+                        Recent Cycles
+                    </h3>
+                    <div id="recentCycles">
+                        <!-- Recent cycles will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log View -->
+            <div id="logView" class="view hidden">
+                <div class="header">
+                    <h2 style="font-size: 1.5rem; font-weight: bold; color: #374151; margin-bottom: 0.5rem;">Log Your Period</h2>
+                    <p style="color: #6b7280;">Track your cycle data</p>
+                </div>
+
+                <div class="card">
+                    <form id="periodForm">
+                        <div class="form-group">
+                            <label class="label">Start Date</label>
+                            <input type="date" class="input" id="startDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="label">End Date</label>
+                            <input type="date" class="input" id="endDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="label">Flow Intensity</label>
+                            <div class="flow-selector">
+                                <button type="button" class="flow-btn" data-flow="light">Light</button>
+                                <button type="button" class="flow-btn active" data-flow="medium">Medium</button>
+                                <button type="button" class="flow-btn" data-flow="heavy">Heavy</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="label">Symptoms (Optional)</label>
+                            <div class="symptoms-grid">
+                                <button type="button" class="symptom-btn" data-symptom="cramps">😣 Cramps</button>
+                                <button type="button" class="symptom-btn" data-symptom="headache">🤕 Headache</button>
+                                <button type="button" class="symptom-btn" data-symptom="bloating">🎈 Bloating</button>
+                                <button type="button" class="symptom-btn" data-symptom="mood">😊 Mood</button>
+                                <button type="button" class="symptom-btn" data-symptom="fatigue">😴 Fatigue</button>
+                                <button type="button" class="symptom-btn" data-symptom="acne">✨ Acne</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            Save Period Data
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendarView" class="view hidden">
+                <div class="header">
+                    <h2 style="font-size: 1.5rem; font-weight: bold; color: #374151; margin-bottom: 0.5rem;">Cycle Calendar</h2>
+                    <p style="color: #6b7280;">Your period and prediction overview</p>
+                </div>
+
+                <!-- Predictions -->
+                <div class="card gradient-card">
+                    <h3 style="font-size: 1.125rem; font-weight: 600; color: #374151; margin-bottom: 1rem; display: flex; align-items: center;">
+                        <svg style="width: 1.25rem; height: 1.25rem; margin-right: 0.5rem; color: #a855f7;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd" />
+                        </svg>
+                        Predictions & Analytics
+                    </h3>
+                    <div id="predictions">
+                        <!-- Predictions will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Cycle History -->
+                <div class="card">
+                    <h3 style="font-size: 1.125rem; font-weight: 600; color: #374151; margin-bottom: 1rem;">Cycle History</h3>
+                    <div id="cycleHistory">
+                        <!-- Cycle history will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settingsView" class="view hidden">
+                <div class="header">
+                    <h2 style="font-size: 1.5rem; font-weight: bold; color: #374151; margin-bottom: 0.5rem;">Settings</h2>
+                    <p style="color: #6b7280;">Customize your tracking experience</p>
+                </div>
+
+                <div class="card">
+                    <div class="form-group">
+                        <label class="label">Your Name</label>
+                        <input type="text" class="input" id="settingsName" placeholder="Enter your name">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label">Average Cycle Length (days)</label>
+                        <input type="number" class="input" id="cycleLength" min="21" max="35" value="28">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="label">Average Period Length (days)</label>
+                        <input type="number" class="input" id="periodLength" min="3" max="7" value="5">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="saveSettings()" style="width: 100%;">
+                        Save Settings
+                    </button>
+
+                    <div style="padding-top: 1.5rem; border-top: 1px solid #f3f4f6; margin-top: 1.5rem; text-align: center; color: #6b7280; font-size: 0.875rem;">
+                        <p>🌸 Luna Period Tracker 🌸</p>
+                        <p style="margin-top: 0.5rem;">Completely offline & private</p>
+                        <p>Your data stays on your device</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-btn active" data-view="home" onclick="showView('home')">
+                <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+                </svg>
+                <span class="nav-label">Home</span>
+            </button>
+            
+            <button class="nav-btn" data-view="calendar" onclick="showView('calendar')">
+                <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                </svg>
+                <span class="nav-label">Calendar</span>
+            </button>
+            
+            <button class="nav-btn" data-view="log" onclick="showView('log')">
+                <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                </svg>
+                <span class="nav-label">Log</span>
+            </button>
+            
+            <button class="nav-btn" data-view="settings" onclick="showView('settings')">
+                <svg class="nav-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/>
+                </svg>
+                <span class="nav-label">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        let appData = {
+            cycles: [
+                { startDate: '2024-07-15', endDate: '2024-07-20', flow: 'medium', symptoms: ['cramps'] },
+                { startDate: '2024-06-18', endDate: '2024-06-23', flow: 'heavy', symptoms: ['cramps', 'headache'] },
+                { startDate: '2024-05-21', endDate: '2024-05-26', flow: 'light', symptoms: ['bloating'] }
+            ],
+            settings: {
+                name: 'Luna',
+                cycleLength: 28,
+                periodLength: 5
+            }
+        };
+
+        // PWA Installation
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallPrompt();
+        });
+
+        function showInstallPrompt() {
+            document.getElementById('installPrompt').classList.remove('hidden');
+        }
+
+        function hideInstallPrompt() {
+            document.getElementById('installPrompt').classList.add('hidden');
+        }
+
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                hideInstallPrompt();
+                
+                if (outcome === 'accepted') {
+                    console.log('PWA installed');
+                }
+            }
+        }
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const swUrl = `data:text/javascript;charset=utf-8,${encodeURIComponent(`
+                        const CACHE_NAME = 'luna-v1';
+                        const urlsToCache = ['/'];
+
+                        self.addEventListener('install', event => {
+                            event.waitUntil(
+                                caches.open(CACHE_NAME)
+                                    .then(cache => cache.addAll(urlsToCache))
+                            );
+                        });
+
+                        self.addEventListener('fetch', event => {
+                            event.respondWith(
+                                caches.match(event.request)
+                                    .then(response => response || fetch(event.request))
+                            );
+                        });
+                    `)}`;
+                    
+                    const registration = await navigator.serviceWorker.register(swUrl);
+                    console.log('SW registered: ', registration);
+                } catch (registrationError) {
+                    console.log('SW registration failed: ', registrationError);
+                }
+            });
+        }
+
+        // Local Storage Functions
+        function saveData() {
+            try {
+                // Save to memory instead of localStorage for demo
+                window.lunaData = appData;
+            } catch (e) {
+                console.log('Could not save data');
+            }
+        }
+
+        function loadData() {
+            try {
+                // Load from memory instead of localStorage for demo
+                if (window.lunaData) {
+                    appData = window.lunaData;
+                }
+            } catch (e) {
+                console.log('Could not load data');
+            }
+        }
+
+        // Date Utilities
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function getDaysUntil(dateStr) {
+            const today = new Date();
+            const target = new Date(dateStr);
+            const diffTime = target - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        function addDays(dateStr, days) {
+            const date = new Date(dateStr);
+            date.setDate(date.getDate() + days);
+            return date.toISOString().split('T')[0];
+        }
+
+        // Prediction Calculations
+        function calculatePredictions() {
+            if (appData.cycles.length === 0) return null;
+            
+            const lastCycle = appData.cycles[0];
+            const avgCycleLength = appData.settings.cycleLength;
+            
+            const nextPeriod = addDays(lastCycle.startDate, avgCycleLength);
+            const ovulation = addDays(nextPeriod, -14);
+            const fertileStart = addDays(ovulation, -5);
+            const fertileEnd = addDays(ovulation, 1);
+            
+            return {
+                nextPeriod,
+                ovulation,
+                fertileWindow: { start: fertileStart, end: fertileEnd }
+            };
+        }
+
+        // View Management
+        function showView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.add('hidden');
+            });
+            
+            // Show selected view
+            document.getElementById(viewName + 'View').classList.remove('hidden');
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+            
+            // Update content for specific views
+            if (viewName === 'home') {
+                updateHomeView();
+            } else if (viewName === 'calendar') {
+                updateCalendarView();
+            } else if (viewName === 'settings') {
+                loadSettings();
+            }
+        }
+
+        // Home View Updates
+        function updateHomeView() {
+            document.getElementById('userName').textContent = appData.settings.name;
+            
+            const predictions = calculatePredictions();
+            const statusContainer = document.getElementById('statusContainer');
+            
+            if (predictions) {
+                statusContainer.innerHTML = `
+                    <div class="status-item">
+                        <span style="color: #6b7280;">Next Period</span>
+                        <div class="status-value">
+                            <div class="status-days">${getDaysUntil(predictions.nextPeriod)} days</div>
+                            <div class="status-date">${formatDate(predictions.nextPeriod)}</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <span style="color: #6b7280;">Fertile Window</span>
+                        <div class="status-value">
+                            <div style="font-size: 0.875rem; color: #a855f7; font-weight: 600;">
+                                ${formatDate(predictions.fertileWindow.start)} - ${formatDate(predictions.fertileWindow.end)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                statusContainer.innerHTML = `
+                    <div style="text-align: center; color: #6b7280; padding: 2rem;">
+                        <p>📊 Start logging periods to see predictions!</p>
+                    </div>
+                `;
+            }
+            
+            // Update recent cycles
+            const recentCycles = document.getElementById('recentCycles');
+            if (appData.cycles.length > 0) {
+                recentCycles.innerHTML = appData.cycles.slice(0, 3).map((cycle, index) => `
+                    <div class="cycle-item">
+                        <div class="cycle-info">
+                            <div class="cycle-date">${formatDate(cycle.startDate)} - ${formatDate(cycle.endDate)}</div>
+                            <div class="cycle-flow">${cycle.flow} flow</div>
+                        </div>
+                        <div class="flow-indicator">
+                            ${Array(3).fill().map(() => `
+                                <div class="flow-dot flow-${cycle.flow}"></div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                recentCycles.innerHTML = `
+                    <div style="text-align: center; color: #6b7280; padding: 1rem;">
+                        <p>No cycles logged yet</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Calendar View Updates
+        function updateCalendarView() {
+            const predictions = calculatePredictions();
+            const predictionsContainer = document.getElementById('predictions');
+            
+            if (predictions) {
+                predictionsContainer.innerHTML = `
+                    <div class="prediction-card">
+                        <div class="prediction-info">
+                            <div class="prediction-dot prediction-pink"></div>
+                            <span style="font-weight: 600;">Next Period</span>
+                        </div>
+                        <div class="prediction-value">
+                            <div class="prediction-days" style="color: #ec4899;">${getDaysUntil(predictions.nextPeriod)} days</div>
+                            <div class="prediction-date">${formatDate(predictions.nextPeriod)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="prediction-card">
+                        <div class="prediction-info">
+                            <div class="prediction-dot prediction-purple"></div>
+                            <span style="font-weight: 600;">Ovulation</span>
+                        </div>
+                        <div class="prediction-value">
+                            <div class="prediction-days" style="color: #a855f7;">${getDaysUntil(predictions.ovulation)} days</div>
+                            <div class="prediction-date">${formatDate(predictions.ovulation)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="prediction-card">
+                        <div class="prediction-info">
+                            <div class="prediction-dot prediction-green"></div>
+                            <span style="font-weight: 600;">Fertile Window</span>
+                        </div>
+                        <div class="prediction-value">
+                            <div class="prediction-date">${formatDate(predictions.fertileWindow.start)} - ${formatDate(predictions.fertileWindow.end)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Update cycle history
+            const cycleHistory = document.getElementById('cycleHistory');
+            if (appData.cycles.length > 0) {
+                cycleHistory.innerHTML = appData.cycles.map((cycle, index) => `
+                    <div class="cycle-item">
+                        <div class="cycle-info">
+                            <div class="cycle-date">Cycle ${index + 1}</div>
+                            <div class="cycle-flow">${formatDate(cycle.startDate)} - ${formatDate(cycle.endDate)}</div>
+                        </div>
+                        <div style="padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: capitalize; ${
+                            cycle.flow === 'heavy' ? 'background: #fef2f2; color: #dc2626;' :
+                            cycle.flow === 'medium' ? 'background: #fdf2f8; color: #ec4899;' :
+                            'background: #fef7ff; color: #ec4899;'
+                        }">
+                            ${cycle.flow}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                cycleHistory.innerHTML = `
+                    <div style="text-align: center; color: #6b7280; padding: 1rem;">
+                        <p>No cycle history yet</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Form Handling
+        function setupFormHandlers() {
+            // Flow selector
+            document.querySelectorAll('.flow-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+            
+            // Symptom selector
+            document.querySelectorAll('.symptom-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    btn.classList.toggle('active');
+                });
+            });
+            
+            // Period form submission
+            document.getElementById('periodForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const flow = document.querySelector('.flow-btn.active').dataset.flow;
+                const symptoms = Array.from(document.querySelectorAll('.symptom-btn.active'))
+                    .map(btn => btn.dataset.symptom);
+                
+                if (startDate && endDate) {
+                    const newCycle = { startDate, endDate, flow, symptoms };
+                    appData.cycles.unshift(newCycle);
+                    saveData();
+                    
+                    // Reset form
+                    document.getElementById('periodForm').reset();
+                    document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelector('[data-flow="medium"]').classList.add('active');
+                    document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('active'));
+                    
+                    showView('home');
+                }
+            });
+        }
+
+        // Settings
+        function loadSettings() {
+            document.getElementById('settingsName').value = appData.settings.name;
+            document.getElementById('cycleLength').value = appData.settings.cycleLength;
+            document.getElementById('periodLength').value = appData.settings.periodLength;
+        }
+
+        function saveSettings() {
+            appData.settings.name = document.getElementById('settingsName').value || 'Luna';
+            appData.settings.cycleLength = parseInt(document.getElementById('cycleLength').value) || 28;
+            appData.settings.periodLength = parseInt(document.getElementById('periodLength').value) || 5;
+            
+            saveData();
+            showView('home');
+        }
+
+        // Initialize App
+        function initApp() {
+            loadData();
+            setupFormHandlers();
+            updateHomeView();
+            
+            // Set today as default date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('startDate').value = today;
+        }
+
+        // Start the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
